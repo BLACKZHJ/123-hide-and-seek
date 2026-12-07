@@ -107,6 +107,13 @@ namespace HideAndSeek
             BeginMatch(new[] { SoloRunner, SoloHunter }, soloControlled, 1, StreetMap.Market, 2);
         }
 
+        void RestartOfficerCount()
+        {
+            Lesson = TutorialStep.Count;
+            ShellHintUntil = 0;
+            BeginMatch(new[] { SoloRunner, SoloHunter }, soloControlled, 1, StreetMap.Market, 2);
+        }
+
         public void RetryTutorialReach()
         {
             if (Lesson != TutorialStep.Reach || phase.Value != M1Phase.Result || touchWin.Value || !hiddenRunner.Possessing) return;
@@ -309,8 +316,14 @@ namespace HideAndSeek
                 case TutorialStep.Scan:
                     if (EchoMatch == match.Value && EchoRound == round.Value && EchoDetected)
                         Lesson = TutorialStep.Shoot;
+                    else if (energy.Value < ScanCost) RestartOfficerCount();
                     return true;
                 case TutorialStep.Shoot:
+                    if (captureSerial.Value == 0 && energy.Value < ShotCost && bullet.Value.stage != BulletStage.Flying && !queuedAim.HasValue)
+                    {
+                        RestartOfficerCount();
+                        return true;
+                    }
                     if (captureSerial.Value > 0)
                     {
                         Lesson = TutorialStep.Caught;

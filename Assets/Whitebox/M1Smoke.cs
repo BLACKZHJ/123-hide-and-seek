@@ -459,7 +459,7 @@ namespace HideAndSeek
             yield return new WaitForFixedUpdate();
             Check(g.phase.Value==M1Phase.Count,"turn before 5s");
             yield return new WaitUntil(()=>g.CountElapsed>=10.2f);
-            Check(Mathf.Abs(g.energy.Value-g.CountElapsed*30)<2,"count recharge or ten-second limit");
+            Check(Mathf.Abs(g.energy.Value-g.CountElapsed*30f)<2,"count recharge or ten-second limit");
             yield return new WaitUntil(()=>g.CountElapsed>=15.1f);
             Check(g.energy.Value==450,"energy cap");
             float elapsed=g.CountElapsed; Input(turn:true);
@@ -472,9 +472,9 @@ namespace HideAndSeek
             g.EquipRpc(g.match.Value,g.round.Value,false); g.ShootRpc(g.match.Value,g.round.Value,90,55);
             yield return new WaitForFixedUpdate();
             Check(Mathf.Abs(g.energy.Value-385)<1 && g.shotSerial.Value==1,"shared shot cost");
-            var t=g.remaining.Value; var e=g.energy.Value;
+            var e=g.energy.Value;
             yield return new WaitForSeconds(.6f);
-            Check(Mathf.Abs((g.energy.Value-e)-(t-g.remaining.Value)*6)<.3f,"watch recharge");
+            Check(g.energy.Value==e,"energy must not recharge during watch");
             var at=new Vector3(0,20,0);
             var floor=GameObject.CreatePrimitive(PrimitiveType.Cube); floor.layer=8;
             floor.transform.position=at+Vector3.down*.5f; floor.transform.localScale=new Vector3(20,1,20);
@@ -935,11 +935,11 @@ namespace HideAndSeek
         static IEnumerator WaitForRadarReady(M1GameState game)
         {
             int round = game.round.Value;
-            float deadline = Time.time + M1GameState.ScanCost/M1GameState.WatchRecharge + M1GameState.ScanDuration + 2f;
-            while ((game.EchoCooldownRemaining > 0 || game.energy.Value < M1GameState.ScanCost) && Time.time < deadline &&
+            float deadline = Time.time + M1GameState.ScanDuration + 2f;
+            while (game.EchoCooldownRemaining > 0 && Time.time < deadline &&
                 game.phase.Value == M1Phase.Watch && game.round.Value == round)
                 yield return null;
-            if (game.EchoCooldownRemaining > 0 || game.phase.Value != M1Phase.Watch || game.round.Value != round)
+            if (game.energy.Value < M1GameState.ScanCost || game.EchoCooldownRemaining > 0 || game.phase.Value != M1Phase.Watch || game.round.Value != round)
                 throw new Exception("Radar did not become ready in the same Watch");
         }
 
@@ -998,13 +998,15 @@ namespace HideAndSeek
             if (g.EchoSerial != 0 || g.shotSerial.Value != 0) throw new Exception("Q activated an item");
             int cycle = g.round.Value;
             // Equipment, range boundaries and bearings together exercise 29 scans in this one Watch.
-            g.remaining.Value = 30f + 29 * (M1GameState.ScanCost / M1GameState.WatchRecharge);
+            g.remaining.Value = 30f + 29 * M1GameState.ScanDuration;
             int runnerIndex = 1 - g.IndexOf(g.hunter.Value);
             var runner = g.seats[runnerIndex];
             var origin = g.seats[g.IndexOf(g.hunter.Value)].position;
             uint Bit(RadarRing ring, int sector = 0) => M1GameState.RadarContactBit(ring, sector);
             void PlaceRunner(Vector3 offset)
             {
+                // Each range fixture starts with a fresh equipment budget.
+                g.energy.Value = M1GameState.EnergyCapacity;
                 runner.position = origin + offset;
                 g.seats[runnerIndex] = runner;
             }

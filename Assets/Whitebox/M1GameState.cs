@@ -350,8 +350,8 @@ namespace HideAndSeek
             float echoRemaining = echoCooldown.Value - Time.fixedDeltaTime;
             echoCooldown.Value = echoRemaining > .0001f ? echoRemaining : 0;
             var stage = phase.Value;
-            float rate = stage == M1Phase.Count ? CountRecharge : stage == M1Phase.Watch ? WatchRecharge : 0;
-            energy.Value = Mathf.Min(EnergyCapacity, energy.Value + rate * Time.fixedDeltaTime);
+            if (stage == M1Phase.Count)
+                energy.Value = Mathf.Min(EnergyCapacity, energy.Value + CountRecharge * Time.fixedDeltaTime);
             var officerBefore = seats[IndexOf(hunter.Value)];
             for (int i = 0; i < seats.Count; i++)
             {

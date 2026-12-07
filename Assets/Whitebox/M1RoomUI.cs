@@ -477,7 +477,7 @@ namespace HideAndSeek
                 TutorialStep.Reach when phase==M1Phase.Watch => "他又回头了。等他背过去，再从这里出发。",
                 TutorialStep.Reach when me.locked => "警察正背身。按 F 解锁西瓜，靠近并碰到他。",
                 TutorialStep.Reach => "他背过去了！用 WASD 靠近。主动碰到警察拿 5 分，比推进最多 3 分更高。",
-                TutorialStep.Count => State.CanEndCount ? "按空格回头。正式对局可以继续倒数，换取更多能量和巡查时间。" : $"现在你是警察。先背身 {M1Rules.MinCountSeconds:0} 秒给共用能量充电。抓人得分，守到倒数终点才算赢。",
+                TutorialStep.Count => State.CanEndCount ? "按空格回头。回头后不再回能，开枪和扫描共用倒数时攒下的能量。" : $"现在你是警察。背身倒数每秒恢复 {M1GameState.CountRecharge} 点能量，至少倒数 {M1Rules.MinCountSeconds:0} 秒才能回头。抓人得分，守到倒数终点才算赢。",
                 TutorialStep.Scan when !view.RadarSelected => "按 2 举起雷达。回头后 WASD 巡逻，按住左 Shift 可疾跑。",
                 TutorialStep.Scan when !State.EchoDetected && State.EchoCooldownRemaining>0 => $"本次未探到人。冷却剩 {State.EchoCooldownRemaining:0.0} 秒；先向果摊靠近。",
                 TutorialStep.Scan when scanned && !State.EchoDetected => "没有信号。往果摊走一段，等雷达就绪再点左键。",
@@ -487,7 +487,7 @@ namespace HideAndSeek
                 TutorialStep.Shoot when view.RadarSelected && !State.EchoDetected => "没有信号。往果摊靠近，等雷达就绪再扫。",
                 TutorialStep.Shoot when view.RadarSelected => "沿红点方向走，点左键再扫。红点到中心时按 1 换手枪。",
                 TutorialStep.Shoot when !view.RadarSelected && State.attackCooldown.Value>0 => $"枪口恢复中：{State.attackCooldown.Value:0.0} 秒。调整准心，准备下一枪。",
-                TutorialStep.Shoot when State.energy.Value < M1GameState.ShotCost => "等共用能量恢复，再瞄准可疑货物。",
+                TutorialStep.Shoot when State.energy.Value < M1GameState.ShotCost => "回头后不会回能。能量不足且未命中时，将重新练习倒数。",
                 TutorialStep.Shoot => "瞄准可疑货物，点左键开枪。按 2 可以再扫一次。",
                 TutorialStep.Caught => "抓获得 1 分，不是胜利。接下来快进到最后一次背身。",
                 TutorialStep.Defend => $"对手在新一轮从起点复活。守住最后 {Mathf.CeilToInt(M1Rules.CountGoalSeconds-State.TotalCount)} 秒，累计背身达标即胜。",
@@ -732,7 +732,7 @@ namespace HideAndSeek
             GuideRow("WASD","回头后巡逻，按住左 Shift 持续疾跑，无体力限制");
             GuideRow("1 / 2 / 滚轮","1 选右手手枪，2 选左手雷达。滚轮向前或向后均可切换。");
             GuideRow("鼠标左键",$"追查时使用选中的装备。手枪点射。雷达扫完才能再次扫描，表盘上方是正前。");
-            GUILayout.Label($"枪和雷达共用 450 点能量，开局为空。倒数每秒恢复 30，追查每秒恢复 6。每枪 15 点，每扫 50 点。");
+            GUILayout.Label($"枪和雷达共用 450 点能量，开局为空。倒数每秒恢复 {M1GameState.CountRecharge}，回头后不再恢复。每枪 15 点，每扫 50 点。");
             GUILayout.Label($"5 米内红点落在中心。超过 5 米至 10 米落在内圈，超过 10 米且不足 20 米落在中圈，20 至 {M1GameState.EchoRange:0} 米落在外圈。相同圈、相同方向的信号合为一个点。");
             GUILayout.Label("警察每次抓获得 1 分，拟态者按结算位置得 0～3 分，有效触碰得 5 分。");
             GUILayout.EndScrollView();

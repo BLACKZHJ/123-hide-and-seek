@@ -8,7 +8,7 @@ namespace HideAndSeek
     public sealed partial class M1GameState
     {
         public const int EnergyCapacity = 450, ShotCost = 15, ScanCost = 50;
-        public const float CountRecharge = 30, WatchRecharge = 6, ScanDuration = 2.45f;
+        public const float CountRecharge = 30f, ScanDuration = 2.45f;
         public const float EchoRange = 36f;
         public readonly NetworkVariable<float> energy = new();
         readonly NetworkVariable<float> echoCooldown = new();
