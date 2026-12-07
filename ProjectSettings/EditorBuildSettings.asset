@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Whitebox/M1Room.unity
+    guid: a3bbf7008b1af424187f8f75d6622c78
+  - enabled: 1
+    path: Assets/Whitebox/M1Road.unity
+    guid: 0fdf53f78ccd8e6439d018e3acadebb8
+  - enabled: 1
+    path: Assets/Whitebox/LanternMarket.unity
+    guid: f5b7bce3d32aa8e42bba352342a9974f
+  - enabled: 0
+    path: Assets/Scenes/SampleScene.unity
+    guid: 99c9720ab356a0642a771bea13969a05
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_UseUCBPForAssetBundles: 0

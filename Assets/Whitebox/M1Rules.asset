@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb531f063a3a8264792ea70466d80717, type: 3}
+  m_Name: M1Rules
+  m_EditorClassIdentifier: Assembly-CSharp::HideAndSeek.M1Rules
+  turnSeconds: 1
+  moveSpeed: 4
+  hunterMoveSpeed: 4.5
+  jumpSpeed: 8.2
+  gravity: 20
+  shotCooldown: 0.5
